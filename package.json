@@ -20,7 +20,8 @@
     "zip": "npm run build && node scripts/zip.mjs",
     "typecheck": "tsc --noEmit",
     "test": "npm run zip && npm run build:demo && playwright test",
-    "capture": "node scripts/capture.mjs"
+    "capture": "node scripts/capture.mjs",
+    "deploy:demo": "npm run build:demo && CLOUDFLARE_ACCOUNT_ID=4ecbe430a7e41895279602086feb6fce npx --yes wrangler@4.45.0 pages deploy dist-demo --project-name jamkit-demo --branch main --commit-dirty=true"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

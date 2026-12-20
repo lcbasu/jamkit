@@ -1,5 +1,8 @@
 # jamkit
 
+**Play the demo:** https://jamkit-demo.pages.dev (works on phones; best in portrait)
+
+
 A content-free HTML5 game-jam starter kit, so jam time goes into the game instead of plumbing. You get a portrait 720×1280 canvas that works in itch.io's iframe on phones and desktops, touch, mouse and keyboard input, a game-feel ("juice") toolkit, a WebAudio manager, accessible UI widgets, a scene flow with save data, and a build that checks the jam's rules and outputs an itch-ready zip.
 
 ![30-second demo scene](docs/media/demo.gif)

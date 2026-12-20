@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-demo/
+build/
+captures/
+test-results/
+playwright-report/
+.DS_Store
+*.log

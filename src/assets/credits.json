@@ -1,0 +1,4 @@
+{
+  "$comment": "One entry per file under src/assets (path relative to src/assets). The build fails on any unlisted file. license: SPDX id (CC0-1.0, CC-BY-4.0, OFL-1.1, ...) or 'own' for work made during the jam.",
+  "assets": []
+}

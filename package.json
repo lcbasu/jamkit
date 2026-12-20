@@ -1,0 +1,32 @@
+{
+  "name": "jamkit",
+  "version": "1.0.0",
+  "description": "Content-free HTML5 game-jam starter kit: portrait canvas, input, juice, audio, UI. Vite + TypeScript, no engine.",
+  "license": "MIT",
+  "author": "Lokesh Basu",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:demo": "vite --mode demo",
+    "rules": "node scripts/check-rules.mjs",
+    "build": "tsc --noEmit && node scripts/check-rules.mjs && vite build && node scripts/check-rules.mjs --bundle",
+    "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo",
+    "preview": "vite preview --port 4173 --strictPort --bypass-lock",
+    "preview:demo": "vite preview --outDir dist-demo --port 4174 --strictPort --bypass-lock",
+    "zip": "npm run build && node scripts/zip.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run zip && npm run build:demo && playwright test",
+    "capture": "node scripts/capture.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "fflate": "^0.8.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

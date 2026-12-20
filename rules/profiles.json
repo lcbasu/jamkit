@@ -1,0 +1,50 @@
+{
+  "$comment": "Jam rules profiles. Checked by scripts/check-rules.mjs on every build. Re-read each jam's rules page before the jam; rules change.",
+  "strict": {
+    "name": "Strict (default): no AI-made or AI-coded art/audio",
+    "aiCode": true,
+    "aiArt": false,
+    "aiAudio": false,
+    "procgenAudio": false,
+    "procgenArt": false,
+    "requireHumanMadeAssets": true,
+    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own"],
+    "source": "n/a"
+  },
+  "slapjam": {
+    "name": "Slapjam #4 (29-31 Dec 2026)",
+    "aiCode": true,
+    "aiArt": true,
+    "aiAudio": true,
+    "procgenAudio": true,
+    "procgenArt": true,
+    "requireHumanMadeAssets": false,
+    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own", "ai-generated"],
+    "source": "Jam brief: AI tools allowed. Verify on the itch jam page before starting.",
+    "notes": "Mobile portrait 720x1280, HTML5 zip with index.html at top level."
+  },
+  "microjam": {
+    "name": "Micro Jam 072 / 073",
+    "aiCode": true,
+    "aiArt": false,
+    "aiAudio": false,
+    "procgenAudio": false,
+    "procgenArt": false,
+    "requireHumanMadeAssets": true,
+    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own"],
+    "source": "Micro Jam rules: generative AI banned for art and audio, including AI that procedurally codes any visual or audio asset; AI allowed for coding/debugging gameplay.",
+    "notes": "jamkit's procgen module (sfxr, music loops) was written with AI help, so it is refused here. Use human-made CC0 packs (e.g. kenney.nl) or your own recordings."
+  },
+  "meatonmars-no-ai-art": {
+    "name": "MEAT on MARS (9-13 Jan 2027), no-AI-art track",
+    "aiCode": true,
+    "aiArt": false,
+    "aiAudio": false,
+    "procgenAudio": false,
+    "procgenArt": false,
+    "requireHumanMadeAssets": true,
+    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own"],
+    "source": "Jam brief: one track bans AI-generated art. Audio rule unverified, so audio is treated as banned too until the rules page says otherwise.",
+    "notes": "If the rules page allows AI/procedural audio, copy this profile and set aiAudio/procgenAudio to true."
+  }
+}

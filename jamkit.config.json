@@ -1,0 +1,10 @@
+{
+  "$comment": "Per-game settings. 'profile' picks a jam rules profile from rules/profiles.json; the build fails if the game breaks it.",
+  "gameId": "jamkit-game",
+  "title": "Untitled Jam Game",
+  "profile": "strict",
+  "features": {
+    "procgenAudio": false,
+    "procgenArt": false
+  }
+}

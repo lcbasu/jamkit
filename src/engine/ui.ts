@@ -1,10 +1,15 @@
 // Canvas UI primitives: text, panels, buttons, toggles, toasts, and a
 // focus-managed UI layer (pointer + keyboard + screen-reader announcements).
-// All styling comes from tokens.ts.
+// Text styling comes from tokens.ts; every shape (button body, panel, toggle,
+// focus ring, toast dot) comes from the active skin (skin.ts), so a no-vector
+// build draws only images and text.
 
 import { tokens, font, type FontRole } from './tokens';
 import { Spring } from './juice';
+import { skin, type ButtonVariant } from './skin';
 import type { Game } from './game';
+
+export type { ButtonVariant } from './skin';
 
 // ---- text -------------------------------------------------------------------
 
@@ -68,36 +73,12 @@ export async function loadFont(family: string, url: string, descriptors?: FontFa
   document.fonts.add(face);
 }
 
-// ---- shapes -----------------------------------------------------------------
+// ---- panels -----------------------------------------------------------------
 
-export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rr = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, rr);
-}
-
-export interface PanelStyle {
-  fill?: string;
-  stroke?: string;
-  radius?: number;
-  shadow?: boolean;
-}
-
-export function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, s: PanelStyle = {}) {
+/** A panel from the active skin (9-slice image, or vector when allowed). */
+export function panel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
   ctx.save();
-  if (s.shadow !== false) {
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    roundRect(ctx, x, y + 8, w, h, s.radius ?? tokens.radius.lg);
-    ctx.fill();
-  }
-  ctx.fillStyle = s.fill ?? tokens.color.surface;
-  roundRect(ctx, x, y, w, h, s.radius ?? tokens.radius.lg);
-  ctx.fill();
-  if (s.stroke !== '') {
-    ctx.strokeStyle = s.stroke ?? tokens.color.line;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
+  skin().panel(ctx, x, y, w, h);
   ctx.restore();
 }
 
@@ -111,8 +92,6 @@ export function scrim(ctx: CanvasRenderingContext2D, w: number, h: number, alpha
 }
 
 // ---- widgets ----------------------------------------------------------------
-
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 
 export abstract class Widget {
   x = 0;
@@ -153,13 +132,11 @@ export abstract class Widget {
     fn();
     ctx.restore();
   }
+  /** Drawn first, behind the widget, so image rings only show their rim. */
   protected focusRing(ctx: CanvasRenderingContext2D, show: boolean) {
     if (!show || !this.focused) return;
     ctx.save();
-    ctx.strokeStyle = tokens.color.focus;
-    ctx.lineWidth = 4;
-    roundRect(ctx, this.x - 8, this.y - 8, this.w + 16, this.h + 16, tokens.radius.md + 8);
-    ctx.stroke();
+    skin().focusRing(ctx, this.x, this.y, this.w, this.h);
     ctx.restore();
   }
 }
@@ -200,31 +177,14 @@ export class Button extends Widget {
   draw(ctx: CanvasRenderingContext2D, showFocus: boolean) {
     if (!this.visible) return;
     this.withScale(ctx, () => {
-      const c = tokens.color;
-      const r = tokens.radius.md;
-      if (this.variant !== 'ghost') {
-        // Raised look: darker base offset below the face.
-        ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        roundRect(ctx, this.x, this.y + (this.pressed ? 2 : 8), this.w, this.h, r);
-        ctx.fill();
-      }
-      const fill = this.variant === 'primary' ? c.accent : this.variant === 'secondary' ? c.surfaceHi : 'transparent';
-      const dy = this.pressed ? 4 : 0;
-      ctx.fillStyle = fill;
-      roundRect(ctx, this.x, this.y + dy, this.w, this.h, r);
-      ctx.fill();
-      if (this.variant !== 'primary') {
-        ctx.strokeStyle = this.hovered || this.focused ? c.text : c.line;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-      text(ctx, this.text, this.x + this.w / 2, this.y + this.h / 2 + dy + 1, {
+      this.focusRing(ctx, showFocus);
+      const look = skin().button(ctx, this.x, this.y, this.w, this.h, this.variant, this);
+      text(ctx, this.text, this.x + this.w / 2, this.y + this.h / 2 + look.dy + 1, {
         role: 'display',
         size: this.size,
-        color: this.variant === 'primary' ? c.accentText : c.text,
+        color: look.text,
         maxWidth: this.w - 24,
       });
-      this.focusRing(ctx, showFocus);
     });
   }
 }
@@ -258,24 +218,19 @@ export class Toggle extends Widget {
   draw(ctx: CanvasRenderingContext2D, showFocus: boolean) {
     if (!this.visible) return;
     this.withScale(ctx, () => {
-      const c = tokens.color;
-      panel(ctx, this.x, this.y, this.w, this.h, { radius: tokens.radius.md, shadow: false, fill: c.surface });
-      text(ctx, this.name, this.x + 32, this.y + this.h / 2, { align: 'left', size: tokens.size.body });
+      const sk = skin();
+      this.focusRing(ctx, showFocus);
+      panel(ctx, this.x, this.y, this.w, this.h);
+      text(ctx, this.name, this.x + 32, this.y + this.h / 2, { align: 'left', size: tokens.size.body, color: sk.panelText });
       const tw = 104;
       const th = 56;
       const tx = this.x + this.w - tw - 24;
       const ty = this.y + (this.h - th) / 2;
-      const on = this.knob.value;
-      ctx.fillStyle = on > 0.5 ? c.good : c.line;
-      roundRect(ctx, tx, ty, tw, th, th / 2);
-      ctx.fill();
-      ctx.fillStyle = c.text;
-      ctx.beginPath();
-      ctx.arc(tx + th / 2 + on * (tw - th), ty + th / 2, th / 2 - 6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      sk.toggle(ctx, tx, ty, tw, th, this.knob.value);
+      ctx.restore();
       // State as text too: never rely on colour alone.
-      text(ctx, this.get() ? 'ON' : 'OFF', tx - 20, this.y + this.h / 2, { align: 'right', size: tokens.size.small, color: c.textDim });
-      this.focusRing(ctx, showFocus);
+      text(ctx, this.get() ? 'ON' : 'OFF', tx - 20, this.y + this.h / 2, { align: 'right', size: tokens.size.small, color: sk.panelTextDim });
     });
   }
 }
@@ -404,7 +359,7 @@ export class Toasts {
   }
   draw(ctx: CanvasRenderingContext2D) {
     const top = this.game.safe.top + this.offsetY;
-    const c = tokens.color;
+    const sk = skin();
     for (const t of this.items) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, t.a);
@@ -412,12 +367,9 @@ export class Toasts {
       const w = Math.min(640, ctx.measureText(t.msg).width + 96);
       const x = (720 - w) / 2;
       const y = top + t.y.value;
-      panel(ctx, x, y, w, 76, { radius: tokens.radius.pill, fill: c.bgAlt, stroke: c.line });
-      ctx.fillStyle = t.kind === 'good' ? c.good : t.kind === 'bad' ? c.bad : c.info;
-      ctx.beginPath();
-      ctx.arc(x + 38, y + 38, 9, 0, Math.PI * 2);
-      ctx.fill();
-      text(ctx, t.msg, x + 60, y + 39, { align: 'left', size: tokens.size.small, maxWidth: w - 80 });
+      sk.panel(ctx, x, y, w, 76);
+      sk.dot(ctx, x + 38, y + 38, 12, t.kind);
+      text(ctx, t.msg, x + 60, y + 39, { align: 'left', size: tokens.size.small, maxWidth: w - 80, color: sk.panelText });
       ctx.restore();
     }
   }

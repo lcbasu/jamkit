@@ -4,8 +4,16 @@
 
 import { tokens, font } from './tokens';
 
+/** Backdrop and frame-time graph; installed by engine/vector when vector art is allowed. */
+export interface PerfDecor {
+  backdrop(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void;
+  graph(ctx: CanvasRenderingContext2D, frames: Float32Array, idx: number, x: number, y: number, w: number, h: number): void;
+}
+
 export class PerfHud {
   visible = false;
+  /** Without decor (no-vector builds) the HUD is text with a shadow. */
+  decor: PerfDecor | null = null;
   private frames = new Float32Array(120);
   private idx = 0;
   private work = 0;
@@ -52,37 +60,23 @@ export class PerfHud {
       ...[...this.counters].map(([k, fn]) => `${k} ${fn()}`),
     ];
     const w = 300;
-    const gh = 60;
-    const h = 20 + lines.length * 26 + gh + 12;
+    const gh = this.decor ? 60 : 0;
+    const h = 20 + lines.length * 26 + gh + (gh ? 12 : 0);
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.72)';
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 12);
-    ctx.fill();
+    this.decor?.backdrop(ctx, x, y, w, h);
     ctx.font = font('mono', 20);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
+    if (!this.decor) {
+      ctx.shadowColor = 'rgba(0,0,0,0.9)';
+      ctx.shadowOffsetY = 2;
+    }
     lines.forEach((l, i) => {
       ctx.fillStyle = i === 0 ? (s.fps >= 55 ? tokens.color.good : s.fps >= 40 ? tokens.color.accent : tokens.color.bad) : '#fff';
       ctx.fillText(l, x + 12, y + 12 + i * 26);
     });
     // Frame-time graph, 0..33 ms; line marks the 60 fps budget.
-    const gy = y + h - gh - 10;
-    const gx = x + 12;
-    const gw = w - 24;
-    const bar = gw / this.frames.length;
-    for (let i = 0; i < this.frames.length; i++) {
-      const f = this.frames[(this.idx + i) % this.frames.length];
-      const bh = Math.min(gh, (f / 33.3) * gh);
-      ctx.fillStyle = f > 20 ? tokens.color.bad : f > 17.5 ? tokens.color.accent : tokens.color.good;
-      ctx.fillRect(gx + i * bar, gy + gh - bh, Math.max(1, bar - 0.5), bh);
-    }
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(gx, gy + gh / 2);
-    ctx.lineTo(gx + gw, gy + gh / 2);
-    ctx.stroke();
+    if (this.decor) this.decor.graph(ctx, this.frames, this.idx, x + 12, y + h - gh - 10, w - 24, gh);
     ctx.restore();
   }
 }

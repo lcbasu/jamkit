@@ -1,4 +1,109 @@
 {
   "$comment": "One entry per file under src/assets (path relative to src/assets). The build fails on any unlisted file. license: SPDX id (CC0-1.0, CC-BY-4.0, OFL-1.1, ...) or 'own' for work made during the jam.",
-  "assets": []
+  "assets": [
+    {
+      "file": "ui/button-primary.png",
+      "title": "UI Pack 2.0: Yellow/Double/button_rectangle_depth_gloss.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/button-primary-pressed.png",
+      "title": "UI Pack 2.0: Yellow/Double/button_rectangle_gloss.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/button-secondary.png",
+      "title": "UI Pack 2.0: Grey/Double/button_rectangle_depth_flat.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/button-secondary-pressed.png",
+      "title": "UI Pack 2.0: Grey/Double/button_rectangle_flat.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/panel.png",
+      "title": "UI Pack 2.0: Grey/Double/button_square_flat.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/toggle-off.png",
+      "title": "UI Pack 2.0: Grey/Double/slide_horizontal_grey.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/toggle-on.png",
+      "title": "UI Pack 2.0: Green/Double/slide_horizontal_color.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/toggle-knob.png",
+      "title": "UI Pack 2.0: Grey/Double/button_round_depth_flat.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/focus.png",
+      "title": "UI Pack 2.0: Grey/Double/button_rectangle_border.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/dot-info.png",
+      "title": "UI Pack 2.0: Blue/Double/icon_circle.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/dot-good.png",
+      "title": "UI Pack 2.0: Green/Double/icon_circle.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/dot-bad.png",
+      "title": "UI Pack 2.0: Red/Double/icon_circle.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    },
+    {
+      "file": "ui/particle.png",
+      "title": "UI Pack 2.0: Yellow/Double/star.png",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/ui-pack",
+      "license": "CC0-1.0",
+      "humanMade": true
+    }
+  ]
 }

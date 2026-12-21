@@ -21,6 +21,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Micro Jam profile build (images only, no pitch shift)
+        run: |
+          JAM_PROFILE=microjam npm run build
+          ! grep -l "playbackRate.value=" dist/assets/*.js
       - name: Typecheck, rules check, build, zip, demo build, Playwright (phone + desktop)
         run: npm test
       - name: Zip size

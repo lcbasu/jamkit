@@ -11,7 +11,7 @@ A content-free HTML5 game-jam starter kit, so jam time goes into the game instea
 
 | | |
 |---|---|
-| Jam build | **46 KB JS (16 KB gzip), 18 KB zip** with no assets |
+| Jam build | **64 KB JS (28 KB gzip)** including the inlined Kenney UI skin (13 PNGs) |
 | Stack | Vite 8 + TypeScript, Canvas 2D, no engine, no runtime dependencies |
 | Tested | Playwright on Pixel 7 (touch) and desktop Chrome, including a cross-origin iframe like itch's embed |
 | Licence | MIT |
@@ -35,12 +35,12 @@ The jam-day run sheet is [`docs/jam-day-checklist.html`](docs/jam-day-checklist.
 
 Jam rules differ. Micro Jam bans generative AI for art and audio, including AI-written code that procedurally generates assets. One MEAT on MARS track bans AI art. Slapjam allows AI tools. `npm run build` enforces the profile named in `jamkit.config.json` (defined in [`rules/profiles.json`](rules/profiles.json)):
 
-| Profile | Procgen audio module | Assets |
-|---|---|---|
-| `strict` (default) | refused | human-made, licence listed |
-| `microjam` | refused | human-made, CC0 / CC-BY / OFL / own |
-| `meatonmars-no-ai-art` | refused until audio rules are confirmed | human-made |
-| `slapjam` | allowed | any listed licence |
+| Profile | Procgen audio module | UI and particles | Runtime pitch shift | Assets |
+|---|---|---|---|---|
+| `strict` (default) | refused | images only | on | human-made, licence listed |
+| `microjam` | refused | images only | off | human-made, CC0 / CC-BY / OFL / own |
+| `meatonmars-no-ai-art` | refused until audio rules are confirmed | images only | on | human-made |
+| `slapjam` | allowed | vector or images | on | any listed licence |
 
 The build fails when:
 
@@ -49,7 +49,9 @@ The build fails when:
 - a licence is not on the profile's list;
 - a CC-BY asset is missing its author or source;
 - a no-AI profile meets an asset that is not marked `humanMade`;
-- the bundle contains `src/procgen/**` or `src/demo/**` code. This is checked from the real module list Vite emits, not by string matching.
+- the bundle contains `src/procgen/**` or `src/demo/**` code. This is checked from the real module list Vite emits, not by string matching;
+- an images-only profile bundles `src/engine/vector/**` (code-drawn buttons, panels, toggles, particle shapes, perf graph), or the shipped JS calls a canvas path API (`arc`, `lineTo`, `roundRect`, `stroke`, gradients…). Full-screen colour fills (clear, fade, flash, scrim) are allowed;
+- an images-only profile is missing a UI image (see Skins below).
 
 It writes `CREDITS.txt` into the zip and `build/itch-credits.html` for the itch description.
 
@@ -59,6 +61,8 @@ It writes `CREDITS.txt` into the zip and `build/itch-credits.html` for the itch 
 { "file": "audio/ui.click.ogg", "title": "Interface Sounds: click_001", "author": "Kenney",
   "source": "https://kenney.nl/assets/interface-sounds", "license": "CC0-1.0", "humanMade": true }
 ```
+
+**Skins:** under images-only profiles every widget is a 9-slice PNG in `src/assets/ui` with a fixed role name (`button-primary.png`, `panel.png`, `toggle-knob.png`, `focus.png`, `particle.png`…; full list in `src/engine/sprite/image-skin.ts`). The repo ships with `skins/kenney-ui` installed (Kenney UI Pack 2.0, CC0). `npm run skin -- kenney-ui` reinstalls it and rewrites the `ui/` credits; replace the PNGs to reskin, and tune insets and label colours in `jamkit.config.json` `skin`. Particles take `images` (sprite shape) and work everywhere; circle, square and spark shapes draw only where vector art is allowed. Profiles with `pitchShift: false` play every recording at its own pitch (no per-play variance, `rate` ignored).
 
 The check proves that every file is declared. It cannot prove a declaration is true, so check each pack's licence page yourself.
 
@@ -79,13 +83,13 @@ The check proves that every file is declared. It cannot prove a declaration is t
 
 ## Why no engine
 
-Phaser or Pixi would add hundreds of KB (moderate confidence: Phaser 3's minified build is around 1 MB) and their own scene, input and loader conventions. A portrait jam game needs a canvas, input, tweens, particles, audio and menus. jamkit covers those in 46 KB, with every line readable during a 48-hour jam. Canvas 2D handles thousands of sprites at 60 fps on mid-range phones. If a game needs WebGL batching (tens of thousands of sprites, shaders), drop Pixi into `PlayScene` and keep the rest of the kit.
+Phaser or Pixi would add hundreds of KB (moderate confidence: Phaser 3's minified build is around 1 MB) and their own scene, input and loader conventions. A portrait jam game needs a canvas, input, tweens, particles, audio and menus. jamkit covers those in about 64 KB with its UI images inlined, with every line readable during a 48-hour jam. Canvas 2D handles thousands of sprites at 60 fps on mid-range phones. If a game needs WebGL batching (tens of thousands of sprites, shaders), drop Pixi into `PlayScene` and keep the rest of the kit.
 
 ## Starting-point declaration
 
 Many jams require that work is made during the jam and that any template is declared. jamkit has no game-specific art, audio, story or mechanics. Paste this (also in [`DECLARATION.txt`](DECLARATION.txt), and auto-included in `CREDITS.txt` and `build/itch-credits.html`):
 
-> This game was built on jamkit v1.0.0 (https://github.com/lcbasu/jamkit, MIT licence), a generic, content-free HTML5 starter template that Lokesh Basu published on 20 December 2026, before the jam began. jamkit supplies only reusable plumbing: canvas scaling, touch/mouse/keyboard input, tweening, particles, screen shake, a camera, a scene manager, save data, settings, a WebAudio player and generic menu widgets (buttons, toggles, toasts). It contains no game-specific art, audio, story, characters, levels or mechanics. The template's code was written with AI coding assistance (Claude); it ships no AI-generated art or audio, and its optional procedural-audio module is switched off in this build unless the jam's rules allow it. Everything specific to this game (the concept, mechanics, art, sound, music and writing) was made during the jam.
+> This game was built on jamkit v1.1.0 (https://github.com/lcbasu/jamkit, MIT licence), a generic, content-free HTML5 starter template that Lokesh Basu published on 20 December 2026 and last updated on 21 December 2026, before the jam began. jamkit supplies only reusable plumbing: canvas scaling, touch/mouse/keyboard input, tweening, particles, screen shake, a camera, a scene manager, save data, settings, a WebAudio player and generic menu widgets (buttons, toggles, toasts). It contains no game-specific art, audio, story, characters, levels or mechanics. The template's code was written with AI coding assistance (Claude). It ships no AI-generated art or audio: its menu widgets are drawn from Kenney's human-made UI Pack (CC0, https://kenney.nl/assets/ui-pack), and under no-AI-art rules its code-drawn (vector) UI and particles and its optional procedural-audio module are compiled out of the build. Everything specific to this game (the concept, mechanics, art, sound, music and writing) was made during the jam.
 
 ## Licence
 

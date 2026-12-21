@@ -1,7 +1,24 @@
 // Pooled particle system (struct-of-arrays, zero allocation per frame).
 // 2,000 live particles draw in well under 2 ms on a mid-range phone.
+//
+// Sprite particles (shape 'sprite' + images) draw human-made images and work in
+// every build. Vector shapes (circle, square, spark) draw only when
+// engine/vector is installed, i.e. when the rules profile allows vector art.
 
 import { TAU, rng } from './math';
+
+/** Draws one vector particle. shape: 0 circle, 1 square, 2 spark. */
+export type VectorParticleDraw = (
+  ctx: CanvasRenderingContext2D,
+  shape: number,
+  x: number,
+  y: number,
+  size: number,
+  rot: number,
+  vx: number,
+  vy: number,
+  color: string,
+) => void;
 
 export interface EmitConfig {
   x: number;
@@ -17,15 +34,20 @@ export interface EmitConfig {
   gravity?: number; // px/s^2
   drag?: number; // 0..1 velocity kept per second (0.2 = heavy drag)
   colors?: readonly string[];
-  shape?: 'circle' | 'square' | 'spark';
+  /** 'sprite' draws one of `images` (size = half the drawn width). Default 'sprite' when images are given. */
+  shape?: 'circle' | 'square' | 'spark' | 'sprite';
+  images?: readonly HTMLImageElement[];
   spin?: number; // rad/s max
   fade?: boolean;
   additive?: boolean;
 }
 
-const SHAPES = { circle: 0, square: 1, spark: 2 } as const;
+const SHAPES = { circle: 0, square: 1, spark: 2, sprite: 3 } as const;
 
 export class Particles {
+  /** Set by engine/vector when vector art is allowed. */
+  static vector: VectorParticleDraw | null = null;
+  private static warned = false;
   readonly max: number;
   count = 0;
   private x: Float32Array;
@@ -43,6 +65,7 @@ export class Particles {
   private shape: Uint8Array;
   private flags: Uint8Array; // bit0 fade, bit1 additive
   private color: string[];
+  private image: (HTMLImageElement | null)[];
 
   constructor(max = 2000) {
     this.max = max;
@@ -62,6 +85,7 @@ export class Particles {
     this.shape = new Uint8Array(max);
     this.flags = new Uint8Array(max);
     this.color = new Array(max).fill('#fff');
+    this.image = new Array(max).fill(null);
   }
 
   emit(c: EmitConfig) {
@@ -72,6 +96,8 @@ export class Particles {
     const spread = c.spread ?? TAU;
     const base = c.angle ?? 0;
     const colors = c.colors ?? ['#ffffff'];
+    const images = c.images ?? [];
+    const shape = SHAPES[c.shape ?? (images.length ? 'sprite' : 'circle')];
     const flags = (c.fade !== false ? 1 : 0) | (c.additive ? 2 : 0);
     for (let k = 0; k < n; k++) {
       // When full, overwrite a random live slot (cheap and visually invisible).
@@ -89,9 +115,10 @@ export class Particles {
       this.drag[i] = c.drag ?? 0.15;
       this.rot[i] = rng.next() * TAU;
       this.spin[i] = (rng.next() - 0.5) * 2 * (c.spin ?? 6);
-      this.shape[i] = SHAPES[c.shape ?? 'circle'];
+      this.shape[i] = shape;
       this.flags[i] = flags;
       this.color[i] = colors[(rng.next() * colors.length) | 0];
+      this.image[i] = images.length ? images[(rng.next() * images.length) | 0] : null;
     }
   }
 
@@ -117,47 +144,33 @@ export class Particles {
     if (!this.count) return;
     const prevAlpha = ctx.globalAlpha;
     const prevOp = ctx.globalCompositeOperation;
+    const base = ctx.getTransform();
     for (let i = 0; i < this.count; i++) {
       const t = this.life[i] / this.maxLife[i]; // 1 -> 0
       const sz = this.size[i] * (this.sizeEnd[i] + (1 - this.sizeEnd[i]) * t);
       if (sz < 0.3) continue;
       ctx.globalAlpha = this.flags[i] & 1 ? Math.min(1, t * 1.5) : 1;
       ctx.globalCompositeOperation = this.flags[i] & 2 ? 'lighter' : 'source-over';
-      ctx.fillStyle = this.color[i];
       const x = this.x[i];
       const y = this.y[i];
-      switch (this.shape[i]) {
-        case 0:
-          ctx.beginPath();
-          ctx.arc(x, y, sz, 0, TAU);
-          ctx.fill();
-          break;
-        case 1: {
-          // Rotated square as a path: no save/restore, no allocation.
-          const c = Math.cos(this.rot[i]) * sz;
-          const s = Math.sin(this.rot[i]) * sz;
-          ctx.beginPath();
-          ctx.moveTo(x + c - s, y + s + c);
-          ctx.lineTo(x - c - s, y - s + c);
-          ctx.lineTo(x - c + s, y - s - c);
-          ctx.lineTo(x + c + s, y + s - c);
-          ctx.closePath();
-          ctx.fill();
-          break;
-        }
-        case 2: {
-          // Spark: a streak along the velocity vector.
-          const vx = this.vx[i] * 0.03;
-          const vy = this.vy[i] * 0.03;
-          ctx.lineWidth = sz;
-          ctx.strokeStyle = this.color[i];
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(x - vx, y - vy);
-          ctx.lineTo(x, y);
-          ctx.stroke();
-          break;
-        }
+      const img = this.image[i];
+      if (this.shape[i] === 3) {
+        if (!img) continue;
+        const w = sz * 2;
+        const h = (w * img.naturalHeight) / Math.max(1, img.naturalWidth);
+        const r = this.rot[i];
+        if (r) {
+          const c = Math.cos(r);
+          const s = Math.sin(r);
+          ctx.setTransform(base.a * c + base.c * s, base.b * c + base.d * s, base.c * c - base.a * s, base.d * c - base.b * s, base.a * x + base.c * y + base.e, base.b * x + base.d * y + base.f);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+          ctx.setTransform(base);
+        } else ctx.drawImage(img, x - w / 2, y - h / 2, w, h);
+      } else if (Particles.vector) {
+        Particles.vector(ctx, this.shape[i], x, y, sz, this.rot[i], this.vx[i], this.vy[i], this.color[i]);
+      } else if (!Particles.warned) {
+        Particles.warned = true;
+        console.warn('[jamkit] vector particles are off in this build (rules profile); use shape "sprite" with images.');
       }
     }
     ctx.globalAlpha = prevAlpha;
@@ -186,5 +199,6 @@ export class Particles {
     this.shape[i] = this.shape[j];
     this.flags[i] = this.flags[j];
     this.color[i] = this.color[j];
+    this.image[i] = this.image[j];
   }
 }

@@ -203,7 +203,9 @@ export class AudioManager {
     const src = ctx.createBufferSource();
     src.buffer = s.buffer;
     const pv = s.opts.pitchVariance;
-    src.playbackRate.value = (o.rate ?? 1) * (pv ? 1 + (Math.random() * 2 - 1) * pv : 1);
+    // Profiles that treat pitch-shifting a recording as editing it (Micro Jam)
+    // compile this to a fixed rate of 1.
+    if (__PITCH_SHIFT__) src.playbackRate.value = (o.rate ?? 1) * (pv ? 1 + (Math.random() * 2 - 1) * pv : 1);
     const gain = ctx.createGain();
     gain.gain.value = s.opts.volume * (o.volume ?? 1);
     let node: AudioNode = src.connect(gain);

@@ -460,7 +460,7 @@ table.trk th{font-size:12px;white-space:normal;vertical-align:bottom}table.trk t
 flowchart LR
   subgraph S0["0 · Before"]
     direction TB
-    A0["jamkit v1.0.0 tagged&lt;br/&gt;draft itch page"]:::same
+    A0["jamkit v1.1.0 tagged&lt;br/&gt;draft itch page"]:::same
     A1["Pick rules profile&lt;br/&gt;jamkit.config.json"]:::same
     A0 --> A1
   end
@@ -661,7 +661,7 @@ flowchart LR
     { id: 4, s: "before", st: "To do", size: "M", t: "No-AI jams: pick human-made CC0 packs",
       what: "Choose audio/art packs (e.g. Kenney Interface Sounds) and note licence + author + URL.", why: "Procgen audio is refused under microjam and meatonmars profiles.", how: "Add files to src/assets/audio, entries to src/assets/credits.json with humanMade: true.", done: "npm run rules passes with the packs in place.", ref: "src/assets/README.txt" },
     { id: 5, s: "kickoff", st: "To do", size: "S", t: "Fork jamkit at the tag, set gameId, title, profile",
-      what: "New repo from jamkit v1.0.0; edit jamkit.config.json.", why: "gameId namespaces save data; profile turns on the rules check.", how: "gh repo create <game> --template lcbasu/jamkit, or copy the tag.", done: "npm run build passes with the new title.", ref: "jamkit.config.json" },
+      what: "New repo from jamkit v1.1.0; edit jamkit.config.json.", why: "gameId namespaces save data; profile turns on the rules check.", how: "gh repo create <game> --template lcbasu/jamkit, or copy the tag.", done: "npm run build passes with the new title.", ref: "jamkit.config.json" },
     { id: 6, s: "kickoff", st: "To do", size: "S", t: "Paste the starting-point declaration",
       what: "Keep DECLARATION.txt; it ships in CREDITS.txt and build/itch-credits.html.", why: "Jams allow templates only if declared.", how: "Edit only if the jam asks for specific wording.", done: "Declaration in the itch description draft.", ref: "DECLARATION.txt" },
     { id: 7, s: "kickoff", st: "To do", size: "M", t: "Reskin: tokens.ts colours, fonts, sizes",

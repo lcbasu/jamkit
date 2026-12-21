@@ -21,6 +21,10 @@ export class Assets {
   loaded = 0;
   total = 0;
 
+  /** True if the file exists in src/assets (loaded or not). */
+  has(path: string): boolean {
+    return `../assets/${path}` in urls;
+  }
   url(path: string): string | undefined {
     return urls[`../assets/${path}`];
   }
@@ -55,7 +59,7 @@ export class Assets {
             const buf = await AudioManager.loadBuffer(url);
             const name = k.split('/').pop()!.replace(AUDIO, '');
             if (k.startsWith('audio/music/')) audio.addMusic(name, buf);
-            else audio.addBuffer(name, buf, { pitchVariance: 0.04 });
+            else audio.addBuffer(name, buf, { pitchVariance: __PITCH_SHIFT__ ? 0.04 : 0 });
           }
         } catch (err) {
           console.warn(`[jamkit] failed to load ${k}`, err);

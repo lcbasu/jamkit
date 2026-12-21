@@ -23,7 +23,9 @@ export class ResultsScene extends Scene {
         g.toasts.show('New best!', 'good');
         g.audio.play('ui.success');
         g.haptics.play('success');
-        g.particles.emit({ x: g.width / 2, y: 520, count: 80, speed: [300, 900], colors: tokens.fx, shape: 'square', gravity: 1400, life: [0.8, 1.6] });
+        // Sprite confetti from the UI skin; vector squares where vector art is allowed.
+        const img = g.assets.has('ui/particle.png') ? [g.assets.image('ui/particle.png')] : undefined;
+        g.particles.emit({ x: g.width / 2, y: 520, count: 80, speed: [300, 900], colors: tokens.fx, shape: img ? 'sprite' : 'square', images: img, size: img ? [10, 22] : [4, 10], gravity: 1400, life: [0.8, 1.6] });
       });
     }
     const bottom = g.height - g.safe.bottom;

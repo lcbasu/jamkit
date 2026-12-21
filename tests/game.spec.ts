@@ -31,6 +31,21 @@ test('boots to the title with no errors and a letterboxed 9:16 canvas', async ({
   expect(errors).toEqual([]);
 });
 
+test('UI is drawn from the image skin (Kenney yellow primary button)', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto(JAM);
+  await expectScene(page, 'Title');
+  const [r, g, b] = await page.evaluate(([x, y]) => {
+    const c = document.getElementById('game') as HTMLCanvasElement;
+    const k = c.width / 720;
+    return Array.from(c.getContext('2d')!.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data);
+  }, [TITLE_PLAY[0] - 150, TITLE_PLAY[1] + 25]);
+  expect(r).toBeGreaterThan(200);
+  expect(g).toBeGreaterThan(150);
+  expect(b).toBeLessThan(120);
+  expect(errors).toEqual([]);
+});
+
 test('title -> play -> pause -> resume -> results, high score persists', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto(JAM);

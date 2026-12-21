@@ -3,6 +3,7 @@
 //
 //   node scripts/check-rules.mjs            pre-build: config, profile, asset credits
 //   node scripts/check-rules.mjs --bundle   post-build: bundle contents + writes credits
+//     --report=<file> --dist=<dir> --no-write  (tests: check another build, write nothing)
 //
 // Fails (exit 1) when:
 //   - the game enables a feature the jam profile forbids (e.g. procgen audio)
@@ -10,6 +11,9 @@
 //   - a no-AI profile has an asset not marked humanMade / marked aiGenerated
 //   - a CC-BY asset lacks author or source (attribution is a licence condition)
 //   - the built bundle contains src/procgen/** or src/demo/** when it must not
+//   - a no-vector profile (vectorArt: false) bundles src/engine/vector/**, or the
+//     built JS calls canvas path APIs (arc, lineTo, roundRect, stroke, ...), or
+//     the UI images the image skin needs are missing
 // Writes dist/CREDITS.txt (shipped in the zip) and build/itch-credits.html
 // (paste into the itch page).
 
@@ -34,6 +38,8 @@ if (!profile) {
 const features = config.features ?? {};
 if (features.procgenAudio && !profile.procgenAudio) errors.push(`features.procgenAudio is on, but profile "${profileId}" forbids procedurally generated audio.`);
 if (features.procgenArt && !profile.procgenArt) errors.push(`features.procgenArt is on, but profile "${profileId}" forbids procedurally generated art.`);
+if (features.vectorArt === true && profile.vectorArt !== true) errors.push(`features.vectorArt is on, but profile "${profileId}" forbids code-drawn (vector) UI and particles.`);
+const vectorArt = profile.vectorArt === true && features.vectorArt !== false;
 
 // ---- asset credits --------------------------------------------------------------
 const assetsDir = join(root, 'src/assets');
@@ -69,18 +75,43 @@ for (const f of files) {
 }
 for (const c of credits) if (!files.includes(c.file)) warns.push(`credits.json lists ${c.file}, which does not exist.`);
 
+// ---- image skin (no-vector builds) ------------------------------------------------
+// Keep in sync with UI_ROLES in src/engine/sprite/image-skin.ts.
+const UI_ROLES = ['button-primary', 'button-primary-pressed', 'button-secondary', 'button-secondary-pressed', 'panel', 'toggle-off', 'toggle-on', 'toggle-knob', 'focus', 'dot-info', 'dot-good', 'dot-bad', 'particle'];
+if (!vectorArt) {
+  const missing = UI_ROLES.filter((r) => !files.includes(`ui/${r}.png`));
+  if (missing.length) errors.push(`Profile "${profileId}" draws UI from images, but src/assets/ui is missing: ${missing.join(', ')}. Run: npm run skin -- kenney-ui`);
+}
+
 // ---- bundle contents (post-build) -----------------------------------------------
 const bundleMode = process.argv.includes('--bundle');
+const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
+const distDir = arg('dist', join(root, 'dist'));
+const noWrite = process.argv.includes('--no-write');
 if (bundleMode) {
-  const report = join(root, 'build/bundle-modules.json');
-  if (!existsSync(report)) errors.push('build/bundle-modules.json missing: run vite build first.');
+  const report = arg('report', join(root, 'build/bundle-modules.json'));
+  if (!existsSync(report)) errors.push(`${relative(root, report)} missing: run vite build first.`);
   else {
-    const mods = read('build/bundle-modules.json');
+    const mods = JSON.parse(readFileSync(report, 'utf8'));
     const procgen = mods.filter((m) => m.startsWith('src/procgen/'));
     const demo = mods.filter((m) => m.startsWith('src/demo/'));
     if (demo.length) errors.push(`Jam bundle contains demo code: ${demo.join(', ')}`);
     if (procgen.length && !profile.procgenAudio) errors.push(`Jam bundle contains procgen code, forbidden by "${profileId}": ${procgen.join(', ')}`);
-    if (!existsSync(join(root, 'dist/index.html'))) errors.push('dist/index.html missing.');
+    if (!existsSync(join(distDir, 'index.html'))) errors.push(`${relative(root, distDir) || distDir}/index.html missing.`);
+    if (!vectorArt) {
+      const vec = mods.filter((m) => m.startsWith('src/engine/vector/'));
+      if (vec.length) errors.push(`Jam bundle contains vector-drawn UI/particle code, forbidden by "${profileId}": ${vec.join(', ')}`);
+      // Belt and braces: the minifier keeps canvas method names, so scan the
+      // shipped JS for path drawing. Full-screen fills (clear, fade, flash,
+      // scrim) use fillRect and are allowed; shapes are not.
+      const PATH_OPS = ['arc', 'arcTo', 'ellipse', 'roundRect', 'lineTo', 'moveTo', 'quadraticCurveTo', 'bezierCurveTo', 'stroke', 'strokeRect', 'createLinearGradient', 'createRadialGradient', 'createConicGradient'];
+      const re = new RegExp(`\\.(${PATH_OPS.join('|')})\\(`, 'g');
+      const assetsOut = join(distDir, 'assets');
+      for (const f of existsSync(assetsOut) ? readdirSync(assetsOut).filter((x) => x.endsWith('.js')) : []) {
+        const hits = [...new Set([...readFileSync(join(assetsOut, f), 'utf8').matchAll(re)].map((m) => m[1]))];
+        if (hits.length) errors.push(`${relative(root, join(assetsOut, f))} calls canvas path APIs (${hits.join(', ')}), forbidden by "${profileId}" (vectorArt: false).`);
+      }
+    }
   }
 }
 
@@ -94,7 +125,7 @@ if (errors.length) {
 }
 
 // ---- credits output -----------------------------------------------------------------
-if (bundleMode) {
+if (bundleMode && !noWrite) {
   const declaration = readFileSync(join(root, 'DECLARATION.txt'), 'utf8').trim();
   const lines = credits.map((c) => `- ${c.title ?? c.file} by ${c.author ?? 'unknown'} (${c.license})${c.source ? ` ${c.source}` : ''}`);
   const txt = [
@@ -123,4 +154,4 @@ if (bundleMode) {
   writeFileSync(join(root, 'build/itch-credits.html'), html + '\n');
 }
 
-console.log(`✓ Rules check passed: profile "${profileId}" (${profile.name}); ${files.length} asset file(s)${bundleMode ? '; bundle clean; wrote dist/CREDITS.txt + build/itch-credits.html' : ''}.`);
+console.log(`✓ Rules check passed: profile "${profileId}" (${profile.name}); ${files.length} asset file(s)${bundleMode ? `; bundle clean${vectorArt ? '' : ' (no vector art)'}${noWrite ? '' : '; wrote dist/CREDITS.txt + build/itch-credits.html'}` : ''}.`);

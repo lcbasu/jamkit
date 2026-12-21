@@ -1,10 +1,14 @@
 {
-  "$comment": "Per-game settings. 'profile' picks a jam rules profile from rules/profiles.json; the build fails if the game breaks it.",
+  "$comment": "Per-game settings. 'profile' picks a jam rules profile from rules/profiles.json; the build fails if the game breaks it. Set features.vectorArt to false to use the image skin even where the profile allows vector art; true where the profile forbids it fails the build. 'skin' overrides image-skin options (inset, scale, text colours; see vite.config.ts).",
   "gameId": "jamkit-game",
   "title": "Untitled Jam Game",
   "profile": "strict",
   "features": {
     "procgenAudio": false,
     "procgenArt": false
+  },
+  "skin": {
+    "inset": 32,
+    "scale": 0.75
   }
 }

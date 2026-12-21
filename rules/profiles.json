@@ -1,5 +1,5 @@
 {
-  "$comment": "Jam rules profiles. Checked by scripts/check-rules.mjs on every build. Re-read each jam's rules page before the jam; rules change.",
+  "$comment": "Jam rules profiles. Checked by scripts/check-rules.mjs on every build. Re-read each jam's rules page before the jam; rules change. vectorArt: false compiles out src/engine/vector (code-drawn UI/particles) and fails the build if it is bundled. pitchShift: false fixes sample playback rate at 1.",
   "strict": {
     "name": "Strict (default): no AI-made or AI-coded art/audio",
     "aiCode": true,
@@ -8,8 +8,18 @@
     "procgenAudio": false,
     "procgenArt": false,
     "requireHumanMadeAssets": true,
-    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own"],
-    "source": "n/a"
+    "allowedLicenses": [
+      "CC0-1.0",
+      "CC-BY-4.0",
+      "CC-BY-3.0",
+      "OFL-1.1",
+      "Apache-2.0",
+      "MIT",
+      "own"
+    ],
+    "source": "n/a",
+    "vectorArt": false,
+    "pitchShift": true
   },
   "slapjam": {
     "name": "Slapjam #4 (29-31 Dec 2026)",
@@ -19,9 +29,20 @@
     "procgenAudio": true,
     "procgenArt": true,
     "requireHumanMadeAssets": false,
-    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own", "ai-generated"],
+    "allowedLicenses": [
+      "CC0-1.0",
+      "CC-BY-4.0",
+      "CC-BY-3.0",
+      "OFL-1.1",
+      "Apache-2.0",
+      "MIT",
+      "own",
+      "ai-generated"
+    ],
     "source": "Jam brief: AI tools allowed. Verify on the itch jam page before starting.",
-    "notes": "Mobile portrait 720x1280, HTML5 zip with index.html at top level."
+    "notes": "Mobile portrait 720x1280, HTML5 zip with index.html at top level.",
+    "vectorArt": true,
+    "pitchShift": true
   },
   "microjam": {
     "name": "Micro Jam 072 / 073",
@@ -31,9 +52,19 @@
     "procgenAudio": false,
     "procgenArt": false,
     "requireHumanMadeAssets": true,
-    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own"],
+    "allowedLicenses": [
+      "CC0-1.0",
+      "CC-BY-4.0",
+      "CC-BY-3.0",
+      "OFL-1.1",
+      "Apache-2.0",
+      "MIT",
+      "own"
+    ],
     "source": "Micro Jam rules: generative AI banned for art and audio, including AI that procedurally codes any visual or audio asset; AI allowed for coding/debugging gameplay.",
-    "notes": "jamkit's procgen module (sfxr, music loops) was written with AI help, so it is refused here. Use human-made CC0 packs (e.g. kenney.nl) or your own recordings."
+    "notes": "jamkit's procgen module (sfxr, music loops) was written with AI help, so it is refused here. Vector-drawn UI and particles (src/engine/vector, written with AI help) are compiled out: widgets are 9-slice images (npm run skin -- kenney-ui) and particles are sprites. Runtime pitch shifting of recordings is off. Use human-made CC0 packs (e.g. kenney.nl) or your own recordings.",
+    "vectorArt": false,
+    "pitchShift": false
   },
   "meatonmars-no-ai-art": {
     "name": "MEAT on MARS (9-13 Jan 2027), no-AI-art track",
@@ -43,8 +74,18 @@
     "procgenAudio": false,
     "procgenArt": false,
     "requireHumanMadeAssets": true,
-    "allowedLicenses": ["CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "OFL-1.1", "Apache-2.0", "MIT", "own"],
+    "allowedLicenses": [
+      "CC0-1.0",
+      "CC-BY-4.0",
+      "CC-BY-3.0",
+      "OFL-1.1",
+      "Apache-2.0",
+      "MIT",
+      "own"
+    ],
     "source": "Jam brief: one track bans AI-generated art. Audio rule unverified, so audio is treated as banned too until the rules page says otherwise.",
-    "notes": "If the rules page allows AI/procedural audio, copy this profile and set aiAudio/procgenAudio to true."
+    "notes": "If the rules page allows AI/procedural audio, copy this profile and set aiAudio/procgenAudio to true.",
+    "vectorArt": false,
+    "pitchShift": true
   }
 }

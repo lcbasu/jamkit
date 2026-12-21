@@ -6,7 +6,8 @@
 // ============================================================================
 
 import { Scene } from '../engine/scene';
-import { Button, Toggle, panel, text, roundRect } from '../engine/ui';
+import { Button, Toggle, text } from '../engine/ui';
+import { panel, roundRect } from '../engine/vector/shapes';
 import { Camera } from '../engine/camera';
 import { Squash } from '../engine/juice';
 import { ease, type EaseName } from '../engine/tween';
